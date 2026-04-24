@@ -8,12 +8,14 @@ tmp_frames_night/
 *.pt
 *.onnx
 
-# Videos
-*.mp4
-*.mov
-*.avi
-*.mkv
-*.m4v
+# Videos (excepto los de data/)
+data/*.mov
+data/*.avi
+data/*.mkv
+data/*.m4v
+outputs/**/*.mp4
+tmp_frames/**/*.mp4
+tmp_frames_night/**/*.mp4
 
 # macOS
 .DS_Store
