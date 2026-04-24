@@ -1,0 +1,166 @@
+model:
+  weights: yolo26m.pt
+  tracker: bytetrack.yaml
+  conf: 0.35
+  iou: 0.45
+  imgsz: 640
+  target_classes:
+  - person
+  - car
+  - truck
+  - motorcycle
+  - dog
+  class_conf_overrides:
+    person: 0.03
+    dog: 0.015
+    bicycle: 0.03
+pose:
+  enabled: false
+  weights: yolov8n-pose.pt
+  conf: 0.25
+  iou: 0.45
+  imgsz: 640
+  run_every_n_frames: 2
+  match_min_iou: 0.1
+  kpt_min_conf: 0.3
+preproc:
+  enabled: false
+  low_light:
+    enabled: false
+    clahe_clip: 2.0
+    clahe_tile: 8
+    gamma: 1.4
+  denoise:
+    enabled: false
+    diameter: 5
+    sigma_color: 40
+    sigma_space: 40
+weapons:
+  enabled: false
+  weights: yolo_weapons.pt
+  conf: 0.25
+  iou: 0.45
+  imgsz: 640
+  run_every_n_frames: 2
+  cooldown_seconds: 12
+  zone_only: true
+  class_names:
+  - gun
+  - pistol
+  - rifle
+  - knife
+ui:
+  fast_mode:
+    detector_stride: 1
+    disable_pose: true
+    speed_multiplier: 3.0
+  realtime_lock:
+    max_skip_frames: 4
+    enabled: false
+video:
+  pre_event_seconds: 10
+  post_event_seconds: 10
+  fps_fallback: 25
+paths:
+  events_dir: outputs/events
+  clips_dir: outputs/clips
+  snapshots_dir: outputs/snapshots
+zones:
+  gate_zone:
+    polygon:
+    - - 430
+      - 240
+    - - 920
+      - 240
+    - - 1120
+      - 700
+    - - 280
+      - 700
+lines:
+  entry_line:
+    p1:
+    - 640
+    - 200
+    p2:
+    - 640
+    - 720
+    inside_point:
+    - 850
+    - 420
+rules:
+  loitering:
+    enabled: true
+    seconds: 60
+  vehicle_stopped:
+    enabled: true
+    seconds: 45
+    motion_threshold_px_per_frame: 2.0
+    min_motion_samples: 15
+    history_seconds: 8
+  line_crossing:
+    enabled: true
+    direction: inward
+    classes:
+    - person
+    pair_person_bicycle: true
+    pair_window_seconds: 2.5
+    pair_max_distance_px: 95
+    cooldown_seconds: 5
+  gate_open_too_long:
+    enabled: false
+    roi:
+    - 230
+    - 70
+    - 355
+    - 230
+    baseline_frames: 30
+    diff_threshold: 25.0
+    min_open_seconds: 2.0
+    cooldown_seconds: 20.0
+    blur_kernel: 5
+    baseline_update_alpha: 0.02
+  posture:
+    enabled: false
+    classes:
+    - person
+    in_zone_only: true
+    crouch:
+      enabled: true
+      crouch_ratio_threshold: 0.85
+      min_seconds: 2.0
+      cooldown_seconds: 12.0
+    looking_around:
+      enabled: true
+      window_seconds: 3.0
+      min_sign_changes: 2
+      min_abs_turn: 0.22
+      cooldown_seconds: 12.0
+    aggressive_gesture:
+      enabled: false
+      window_seconds: 2.0
+      min_wrist_speed_px_s: 220
+      max_body_speed_px_s: 140
+      min_hits_in_window: 2
+      cooldown_seconds: 12.0
+  night_hours:
+    enabled: true
+    start: '22:00'
+    end: 06:00
+tracking:
+  max_missing_seconds: 5
+alerting:
+  timeout_seconds: 10
+  telegram:
+    enabled: false
+    bot_token: ''
+    chat_id: ''
+    send_photo: true
+  email:
+    enabled: false
+    smtp_host: ''
+    smtp_port: 587
+    username: ''
+    password: ''
+    from_email: ''
+    to_email: ''
+    use_tls: true

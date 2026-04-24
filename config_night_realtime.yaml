@@ -1,0 +1,498 @@
+model:
+  weights: yolo26m.pt
+  tracker: bytetrack.yaml
+  conf: 0.01
+  iou: 0.45
+  imgsz: 640
+  max_det: 80
+  target_classes:
+  - person
+  - dog
+  - bicycle
+  - car
+  - truck
+  - motorcycle
+  class_conf_overrides:
+    person: 0.055
+    dog: 0.015
+    bicycle: 0.03
+    car: 0.008
+    truck: 0.12
+    motorcycle: 0.008
+  shape_filters:
+    enabled: true
+    default:
+      min_width: 8
+      min_height: 8
+    person:
+      min_width: 12
+      min_height: 36
+      min_area: 620
+      max_aspect_ratio: 1.2
+    dog:
+      min_width: 10
+      min_height: 10
+      min_area: 120
+      max_aspect_ratio: 2.8
+    car:
+      min_width: 26
+      min_height: 14
+      min_area: 560
+      min_aspect_ratio: 0.7
+      max_aspect_ratio: 4.5
+      max_area: 130000
+    truck:
+      min_width: 44
+      min_height: 20
+      min_area: 1200
+      min_aspect_ratio: 0.9
+      max_aspect_ratio: 5.0
+      max_area: 140000
+      reject_if_touches_frame_border: true
+      border_margin_px: 4
+    motorcycle:
+      min_width: 14
+      min_height: 12
+      min_area: 180
+pose:
+  enabled: false
+  weights: yolov8n-pose.pt
+  conf: 0.18
+  iou: 0.45
+  imgsz: 640
+  run_every_n_frames: 4
+  match_min_iou: 0.1
+  kpt_min_conf: 0.2
+preproc:
+  enabled: true
+  low_light:
+    enabled: true
+    clahe_clip: 3.0
+    clahe_tile: 8
+    gamma: 1.8
+  denoise:
+    enabled: false
+    diameter: 5
+    sigma_color: 40
+    sigma_space: 40
+weapons:
+  enabled: false
+  weights: yolo_weapons.pt
+  conf: 0.2
+  iou: 0.45
+  imgsz: 640
+  run_every_n_frames: 3
+  cooldown_seconds: 10
+  zone_only: true
+  class_names:
+  - gun
+  - pistol
+  - rifle
+  - knife
+ui:
+  normal_mode:
+    detector_stride: 2
+  fast_mode:
+    detector_stride: 4
+    disable_pose: true
+    speed_multiplier: 3.0
+  realtime_lock:
+    max_skip_frames: 2
+    skip_tolerance_frames: 1
+    enabled: false
+video:
+  pre_event_seconds: 10
+  post_event_seconds: 10
+  fps_fallback: 25
+paths:
+  events_dir: outputs/night_realtime/events
+  clips_dir: outputs/night_realtime/clips
+  snapshots_dir: outputs/night_realtime/snapshots
+zones:
+  gate_zone:
+    polygon:
+    - - 0
+      - 40
+    - - 260
+      - 40
+    - - 260
+      - 460
+    - - 0
+      - 460
+lines:
+  entry_line:
+    p1:
+    - 140
+    - 30
+    p2:
+    - 140
+    - 460
+    inside_point:
+    - 230
+    - 250
+rules:
+  loitering:
+    enabled: true
+    seconds: 6
+  vehicle_stopped:
+    enabled: true
+    seconds: 8
+    motion_threshold_px_per_frame: 1.8
+    min_motion_samples: 10
+    history_seconds: 6
+  line_crossing:
+    enabled: true
+    classes:
+    - person
+    - bicycle
+    - car
+    - truck
+    direction: both
+    pair_person_bicycle: true
+    pair_window_seconds: 3.0
+    pair_max_distance_px: 130
+    cooldown_seconds: 3
+  property_line_crossing:
+    enabled: false
+    classes:
+    - car
+    - truck
+    - motorcycle
+    line:
+      p1:
+      - 560
+      - 60
+      p2:
+      - 510
+      - 470
+      inside_point:
+      - 760
+      - 260
+    direction: inward
+    cooldown_seconds: 4.0
+    min_cross_distance_px: 8.0
+    use_zone_transition_fallback: true
+    use_bbox_edge_trigger: true
+    edge: right
+    edge_margin_px: 6.0
+    global_cooldown_seconds: 12.0
+    min_track_seen_frames: 3
+    one_shot_per_track: true
+  fence_line_crossing:
+    enabled: false
+    classes:
+    - person
+    - bicycle
+    line:
+      p1:
+      - 705
+      - 40
+      p2:
+      - 705
+      - 470
+      inside_point:
+      - 790
+      - 260
+    direction: inward
+    require_near_fence: true
+    cooldown_seconds: 4.0
+    min_cross_distance_px: 6.0
+    appearance_as_crossing: true
+    appearance_max_seen_frames: 2
+  fence_motion:
+    enabled: false
+    roi:
+    - 650
+    - 120
+    - 848
+    - 470
+    diff_threshold: 18.0
+    min_area_px: 240
+    min_ratio: 0.005
+    min_seconds: 0.24
+    cooldown_seconds: 5.0
+    baseline_alpha: 0.02
+    morph_kernel: 3
+    min_blob_width_px: 8
+    min_blob_height_px: 26
+    max_blob_width_px: 120
+    max_blob_area_px: 12000
+    global_luma_change_guard: 18.0
+    show_debug: true
+  gate_open_too_long:
+    enabled: true
+    roi:
+    - 0
+    - 30
+    - 220
+    - 460
+    baseline_frames: 60
+    diff_threshold: 14.0
+    min_open_seconds: 1.5
+    cooldown_seconds: 16.0
+    blur_kernel: 5
+    baseline_update_alpha: 0.003
+  fence_perimeter:
+    enabled: true
+    classes:
+    - person
+    - bicycle
+    - motorcycle
+    - car
+    - truck
+    segments:
+    - - - 88
+        - 30
+      - - 88
+        - 460
+    - - - 142
+        - 30
+      - - 142
+        - 460
+    distance_px: 22
+    distance_px_by_class:
+      person: 18
+      bicycle: 20
+      motorcycle: 22
+      car: 28
+      truck: 32
+    min_seconds: 0.35
+    cooldown_seconds: 8
+    impact:
+      enabled: true
+      classes:
+      - car
+      - truck
+      - motorcycle
+      distance_px: 14
+      min_speed_px_s: 170
+      min_hits: 2
+      window_seconds: 0.9
+      cooldown_seconds: 12
+  posture:
+    enabled: false
+    classes:
+    - person
+    in_zone_only: true
+    crouch:
+      enabled: true
+      crouch_ratio_threshold: 0.9
+      min_seconds: 1.2
+      cooldown_seconds: 10.0
+    looking_around:
+      enabled: true
+      window_seconds: 3.5
+      min_sign_changes: 1
+      min_abs_turn: 0.08
+      cooldown_seconds: 12.0
+    aggressive_gesture:
+      enabled: true
+      window_seconds: 2.5
+      min_wrist_speed_px_s: 180
+      max_body_speed_px_s: 260
+      min_hits_in_window: 2
+      cooldown_seconds: 12.0
+  night_hours:
+    enabled: false
+    start: '22:00'
+    end: 06:00
+tracking:
+  max_missing_seconds: 4
+  draw_lost_for_frames: 8
+identity:
+  enabled: true
+  min_conf: 0.1
+  match_threshold: 0.86
+  max_gap_seconds: 90
+  ema_alpha: 0.25
+  show_clothing: true
+alerting:
+  timeout_seconds: 10
+  telegram:
+    enabled: false
+    bot_token: ''
+    chat_id: ''
+    send_photo: true
+  email:
+    enabled: false
+    smtp_host: ''
+    smtp_port: 587
+    username: ''
+    password: ''
+    from_email: ''
+    to_email: ''
+    use_tls: true
+camera_profiles:
+- name: cam_191627_gate_right
+  source_contains:
+  - VIDEO-2026-02-07-19-16-27
+  overrides:
+    model:
+      conf: 0.01
+      imgsz: 768
+      class_conf_overrides:
+        person: 0.04
+      shape_filters:
+        person:
+          min_height: 24
+          min_area: 320
+    ui:
+      normal_mode:
+        detector_stride: 1
+    zones:
+      gate_zone:
+        polygon:
+        - - 560
+          - 60
+        - - 847
+          - 60
+        - - 847
+          - 479
+        - - 520
+          - 479
+    lines:
+      entry_line:
+        p1:
+        - 705
+        - 40
+        p2:
+        - 705
+        - 470
+        inside_point:
+        - 780
+        - 260
+    rules:
+      line_crossing:
+        classes:
+        - person
+        - bicycle
+        direction: both
+      property_line_crossing:
+        enabled: true
+        classes:
+        - car
+        - truck
+        - motorcycle
+        line:
+          p1:
+          - 560
+          - 70
+          p2:
+          - 510
+          - 470
+          inside_point:
+          - 765
+          - 260
+        direction: inward
+        cooldown_seconds: 3.5
+        min_cross_distance_px: 10.0
+        use_zone_transition_fallback: true
+        use_bbox_edge_trigger: true
+        edge: right
+        edge_margin_px: 12.0
+        global_cooldown_seconds: 75.0
+        min_track_seen_frames: 4
+        one_shot_per_track: true
+      fence_line_crossing:
+        enabled: true
+        classes:
+        - person
+        line:
+          p1:
+          - 706
+          - 40
+          p2:
+          - 706
+          - 470
+          inside_point:
+          - 790
+          - 260
+        direction: inward
+        require_near_fence: true
+        cooldown_seconds: 2.8
+        min_cross_distance_px: 6.0
+        appearance_as_crossing: true
+        appearance_max_seen_frames: 2
+      fence_motion:
+        enabled: true
+        roi:
+        - 730
+        - 150
+        - 842
+        - 470
+        diff_threshold: 20.0
+        min_area_px: 280
+        min_ratio: 0.004
+        min_seconds: 0.3
+        cooldown_seconds: 22.0
+        baseline_alpha: 0.02
+        morph_kernel: 3
+        min_blob_width_px: 10
+        min_blob_height_px: 60
+        max_blob_width_px: 96
+        max_blob_area_px: 9500
+        global_luma_change_guard: 20.0
+        show_debug: true
+      gate_open_too_long:
+        enabled: false
+        roi:
+        - 670
+        - 140
+        - 847
+        - 470
+      fence_perimeter:
+        cooldown_seconds: 12
+        segments:
+        - - - 700
+            - 40
+          - - 700
+            - 470
+        - - - 758
+            - 40
+          - - 758
+            - 470
+    identity:
+      enabled: false
+- name: cam_191812_dog_left
+  source_contains:
+  - VIDEO-2026-02-07-19-18-12
+  overrides:
+    zones:
+      gate_zone:
+        polygon:
+        - - 0
+          - 35
+        - - 252
+          - 35
+        - - 252
+          - 460
+        - - 0
+          - 460
+    lines:
+      entry_line:
+        p1:
+        - 136
+        - 30
+        p2:
+        - 136
+        - 460
+        inside_point:
+        - 216
+        - 240
+    rules:
+      gate_open_too_long:
+        roi:
+        - 0
+        - 28
+        - 215
+        - 460
+      fence_perimeter:
+        segments:
+        - - - 84
+            - 30
+          - - 84
+            - 460
+        - - - 136
+            - 30
+          - - 136
+            - 460

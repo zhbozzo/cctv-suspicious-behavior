@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+
+outputs/
+tmp_frames/
+tmp_frames_night/
+
+*.pt
+*.onnx
+
+# Videos
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.m4v
+
+# macOS
+.DS_Store

@@ -1,0 +1,10 @@
+# Ajusta estas rutas a tu dataset local ya etiquetado en formato YOLO.
+path: /ABS/PATH/TO/datasets/dog_night
+train: images/train
+val: images/val
+
+# Clases recomendadas para tu caso nocturno.
+names:
+  0: person
+  1: dog
+  2: bicycle
